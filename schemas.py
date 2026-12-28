@@ -16,7 +16,7 @@ class CaseDict(TypedDict):
 
 class CaseSchema(BaseModel):
     age: int = Field(description="Applicant's age in years.", ge=1, le=100)
-    income: float = Field(description="Applicant's monthly income.", ge=1)
+    income: float = Field(description="Applicant's monthly income.", gt=0)
     loan_amount: float = Field(description="Requested loan amount.", ge=1)
     credit_score: int = Field(description="Applicant's credit score.", ge=300, le=850)
     employment_years: int = Field(description="Number of years employed.", ge=0)
