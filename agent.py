@@ -28,7 +28,7 @@ class RAGAgent:
     ):
         self.name = name
         self.system_prompt = (
-            (f"Your name is {name}. " if name else "" + system_prompt)
+            ((f"Your name is {name}. " if name else "") + system_prompt)
             if system_prompt
             else None
         )
