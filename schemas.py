@@ -2,6 +2,7 @@ from typing import NotRequired, TypedDict
 
 import pandas as pd
 from langchain.agents import AgentState
+from langchain_core.documents import Document
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -54,3 +55,8 @@ class RAGState(AgentState):
 class AgentResponse(BaseModel):
     content: str
     tool_calls: dict[str, int]
+
+
+class ChunkResult(BaseModel):
+    documents: list[Document]
+    ids: list[str]

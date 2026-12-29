@@ -11,6 +11,10 @@ from pydantic import ValidationError
 
 from agent import RAGAgent
 from schemas import CaseDict, CaseSchema, RAGState
+from store import get_vectorstore
+
+store = get_vectorstore()
+retriever = store.as_retriever(search_type="similarity", search_kwargs={"k": 5})
 
 
 class ClassifierType(Protocol):
@@ -156,8 +160,37 @@ def clear_case(runtime: ToolRuntime[RAGState]) -> Command:
     )
 
 
+@lru_cache(maxsize=1000)
+def _search_knowledge_base(query: str) -> str:
+    docs = retriever.invoke(query)
+
+    return "\n\n".join(
+        f"{doc.page_content}\nCitation: {doc.metadata.get('citation')}" for doc in docs
+    )
+
+
+@tool
+def search_knowledge_base(query: str, k: int = 3) -> str:
+    """Search the loan knowledge base, including the Salary Advance FAQ
+    and loan assessment guide, for relevant information.
+
+    Use this tool to answer questions about loan products, eligibility,
+    repayment terms, interest rates, fees, and loan assessment guidelines.
+
+    Note: The Salary Advance FAQ describes published product terms, which may
+    change. Do not present quoted rates, borrowing limits, or risk
+    classifications as confirmation of an individual's current offer,
+    eligibility, or approval. Direct users to Access Bank's official
+    channels for current terms and individual offers.
+    """
+
+    return _search_knowledge_base(query.lower())
+
+
 if __name__ == "__main__":
-    rag = RAGAgent(tools=[validate_case, predict_case, clear_case])
+    rag = RAGAgent(
+        tools=[validate_case, predict_case, clear_case, search_knowledge_base]
+    )
     model = _load_classifier()
     case = {
         "age": 35,
@@ -214,3 +247,16 @@ if __name__ == "__main__":
     res = rag.ask(q)
     print(f"Question: {q}")
     print(f"Response: {res.content}\nTool Calls: {res.tool_calls}")
+
+    print(f"\n{' Test Knowledge Base Tool ':=^60}")
+    q = "Types of digital loans for salary earners"
+    res = search_knowledge_base.invoke(q)
+    print(f"Query: {q}")
+    for i, r in enumerate(res.split("\n\n"), 1):
+        print(f"Result {i}. {r}")
+
+    q = "what is debt ratio?"
+    res = search_knowledge_base.invoke(q)
+    print(f"\nQuery: {q}")
+    for i, r in enumerate(res.split("\n\n"), 1):
+        print(f"Result {i}. {r}")
