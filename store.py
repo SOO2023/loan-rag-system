@@ -8,9 +8,10 @@ from pydantic import SecretStr
 
 from services.document_processor import (
     chunk_docs,
-    load_pdf,
+    chunk_faq,
     load_txt,
     pdf_tables_to_docs,
+    ###load_pdf
 )
 
 load_dotenv()
@@ -32,11 +33,13 @@ def get_vectorstore(
     guide = chunk_docs(
         load_txt("loan_guide.txt"), source="Guide", citation=lambda p: f"[G{p}]"
     )
-    faq = chunk_docs(
-        load_pdf("Salary-Advance-FAQs.pdf"),
-        source="FAQ",
-        citation=lambda p: f"[FAQ p. {p}]",
-    )
+    # faq = chunk_docs(
+    #     load_pdf("Salary-Advance-FAQs.pdf"),
+    #     source="FAQ",
+    #     citation=lambda p: f"[FAQ p. {p}]",
+    # )
+    faq = chunk_faq("Salary-Advance-FAQs.pdf", source="FAQ")
+    
     tables = pdf_tables_to_docs(
         "Salary-Advance-FAQs.pdf",
         cols=["Loan Type", "Available to", "Loan Amount", "Repayment Plan", "Pricing"],
