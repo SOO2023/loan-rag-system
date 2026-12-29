@@ -7,3 +7,4 @@ artifacts/
 *.pkl
 *.joblib
 .mypy_cache/
+.chromadb/
