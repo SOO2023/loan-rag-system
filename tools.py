@@ -1,3 +1,5 @@
+from pathlib import Path
+import pickle
 import random
 from functools import lru_cache
 from typing import Protocol
@@ -22,33 +24,11 @@ class ClassifierType(Protocol):
     def predict_proba(self, X: pd.DataFrame) -> np.ndarray: ...
 
 
-class DummyClassifier:
-    def __init__(self):
-        self._store = {}
-
-    def predict(self, X: pd.DataFrame) -> np.ndarray:
-        existing = self._store.get(f"predict_{X.to_string()}")
-        if existing is not None:
-            return existing
-
-        res = np.array([random.randint(0, 1)])
-        self._store[f"predict_{X.to_string()}"] = res
-        return res
-
-    def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
-        existing = self._store.get(f"predict_proba_{X.to_string()}")
-        if existing is not None:
-            return existing
-
-        proba = random.uniform(0, 1)
-        res = np.array([[proba, 1 - proba]])
-        self._store[f"predict_proba_{X.to_string()}"] = res
-        return res
-
-
 @lru_cache(maxsize=1)
-def _load_classifier(filename: str = "classifier.pkl") -> ClassifierType:
-    return DummyClassifier()
+def _load_classifier(filename: str = "loan_classifier.pkl") -> ClassifierType:
+    fp = Path(__file__).parent / "ml" / filename
+    with fp.open(mode="rb") as f:
+        return pickle.load(f)
 
 
 @tool
